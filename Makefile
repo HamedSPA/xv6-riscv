@@ -91,6 +91,11 @@ endif
 
 LDFLAGS = -z max-page-size=4096
 
+ifndef SCHEDULER
+SCHEDULER := RR
+endif
+CFLAGS += -DSCHEDULER_$(SCHEDULER)
+
 $K/kernel: $(OBJS) $K/kernel.ld
 	$(LD) $(LDFLAGS) -T $K/kernel.ld -o $K/kernel $(OBJS) 
 	$(OBJDUMP) -S $K/kernel > $K/kernel.asm
@@ -151,6 +156,8 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
+	$U/_ps\
+	$U/_pstest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

@@ -701,3 +701,56 @@ procdump(void)
     printk("\n");
   }
 }
+
+// Copy process info for up to max non-UNUSED processes to user address addr.
+// Returns the number of processes written, or -1 on invalid arguments or error.
+int
+kgetprocs(uint64 addr, int max)
+{
+  struct proc *p;
+  struct pinfo *tmp;
+  struct proc *cur = myproc();
+  int limit, max_per_page, count = 0;
+
+  if (addr == 0 || max <= 0)
+    return -1;
+
+  // Allocate temporary buffer on the heap rather than the 4KB kernel stack
+  // so future extensions to struct pinfo never risk kernel stack overflow.
+  tmp = (struct pinfo *)kalloc();
+  if (tmp == 0)
+    return -1;
+  memset(tmp, 0, PGSIZE);
+
+  max_per_page = PGSIZE / sizeof(struct pinfo);
+  limit = max < NPROC ? max : NPROC;
+  if (limit > max_per_page)
+    limit = max_per_page;
+
+  // Hold wait_lock before p->lock (matching kwait) so p->parent stays valid.
+  acquire(&wait_lock);
+  for (p = proc; p < &proc[NPROC] && count < limit; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED) {
+      struct pinfo *pi = &tmp[count++];
+      pi->pid = p->pid;
+      pi->ppid = p->parent ? p->parent->pid : 0;
+      pi->state = p->state;
+      pi->sz = p->sz;
+      safestrcpy(pi->name, p->name, sizeof(pi->name));
+    }
+    release(&p->lock);
+  }
+  release(&wait_lock);
+
+  // Copy out after releasing all locks since copyout may fault or block.
+  if (count > 0 &&
+      copyout(cur->pagetable, cur->sz, addr, (char *)tmp,
+              (uint64)count * sizeof(struct pinfo)) < 0) {
+    kfree(tmp);
+    return -1;
+  }
+
+  kfree(tmp);
+  return count;
+}

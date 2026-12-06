@@ -81,8 +81,8 @@ usertrap(void)
   if (killed(p))
     kexit(-1);
 
-  // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2)
+  // Timer preemption follows the selected scheduler policy.
+  if (which_dev == 2 && scheduler_tick())
     yield();
 
   prepare_return();
@@ -153,8 +153,8 @@ kerneltrap()
     panic("kerneltrap");
   }
 
-  // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2 && myproc() != 0)
+  // Q3 is non-preemptive on timer interrupts under MLFQ.
+  if (which_dev == 2 && myproc() != 0 && scheduler_tick())
     yield();
 
   // the yield() may have caused some traps to occur,
@@ -169,13 +169,12 @@ clockintr()
   if (cpuid() == 0) {
     acquire(&tickslock);
     ticks++;
-    wakeup(&ticks);
     release(&tickslock);
+
+    mlfq_clock_tick();
+    wakeup(&ticks);
   }
 
-  // ask for the next timer interrupt. this also clears
-  // the interrupt request. 1000000 is about a tenth
-  // of a second.
   w_stimecmp(r_time() + 1000000);
 }
 

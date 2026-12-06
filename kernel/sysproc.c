@@ -110,3 +110,24 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_setburst(void)
+{
+  int burst, confidence;
+  argint(0, &burst);
+  argint(1, &confidence);
+  return ksetburst(burst, confidence);
+}
+
+uint64
+sys_getprocs(void)
+{
+  uint64 addr;
+  int max;
+
+  argaddr(0, &addr);
+  argint(1, &max);
+  return kgetprocs(addr, max);
+}
+

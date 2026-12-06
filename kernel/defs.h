@@ -17,6 +17,7 @@ void            brelse(struct buf*);
 void            bwrite(struct buf*);
 void            bpin(struct buf*);
 void            bunpin(struct buf*);
+int             printf(char*, ...);
 
 // console.c
 void            consoleinit(void);
@@ -97,12 +98,16 @@ void            sched(void);
 void            sleep_prepare(void*);
 void            sleep(void);
 void            userinit(void);
+void            mlfq_clock_tick(void);
+int             scheduler_tick(void);
+int             ksetburst(int, int);
 int             kwait(uint64);
 void            wakeup(void*);
 void            yield(void);
 int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
+int             kgetprocs(uint64, int);
 
 // swtch.S
 void            swtch(struct context*, struct context*);

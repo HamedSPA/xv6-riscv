@@ -129,6 +129,20 @@ kexec(char *path, char **argv)
       last = s + 1;
   safestrcpy(p->name, last, sizeof(p->name));
 
+  // The shell is the other process exempted from the default Q3.
+  if (strncmp(last, "sh", 3) == 0) {
+    uint64 now;
+    acquire(&tickslock);
+    now = ticks;
+    release(&tickslock);
+    acquire(&p->lock);
+    p->queue = MLFQ_Q1;
+    p->queue_entry_tick = now;
+    p->waiting_time = 0;
+    p->quantum_ticks = 0;
+    release(&p->lock);
+  }
+
   // Commit to the user image.
   oldpagetable = p->pagetable;
   p->pagetable = pagetable;

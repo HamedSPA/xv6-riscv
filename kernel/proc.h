@@ -1,3 +1,5 @@
+#include "pinfo.h"
+
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;
@@ -27,6 +29,13 @@ struct cpu {
 };
 
 extern struct cpu cpus[NCPU];
+
+// MLFQ queue identifiers. Lower numbers have higher priority.
+#define MLFQ_Q1 1
+#define MLFQ_Q2 2
+#define MLFQ_Q3 3
+#define RR_QUANTUM 5
+#define MLFQ_AGING_TICKS 800
 
 // per-process data for the trap handling code in trampoline.S.
 // sits in a page by itself just under the trampoline page in the
@@ -76,8 +85,6 @@ struct trapframe {
   /* 280 */ uint64 t6;
 };
 
-enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
-
 // Per-process state
 struct proc {
   struct spinlock lock;
@@ -101,4 +108,13 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+
+  // MLFQ scheduling information. Protected by p->lock.
+  int queue;                    // MLFQ_Q1, MLFQ_Q2, or MLFQ_Q3
+  uint64 queue_entry_tick;      // Tick when the process entered its current queue
+  uint64 waiting_time;          // RUNNABLE waiting time in the current queue
+  int burst_time;               // Estimated CPU burst for Q2
+  int confidence;               // Confidence for burst_time, in [0, 100]
+  int quantum_ticks;            // Q1 ticks consumed in the current time slice
+  int q2_select_count;
 };

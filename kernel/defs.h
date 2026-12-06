@@ -101,6 +101,7 @@ void            userinit(void);
 void            mlfq_clock_tick(void);
 int             scheduler_tick(void);
 int             ksetburst(int, int);
+int             ksetnice(int, int);
 int             kwait(uint64);
 void            wakeup(void*);
 void            yield(void);

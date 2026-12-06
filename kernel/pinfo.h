@@ -14,6 +14,9 @@ struct pinfo {
   int burst_time;
   int confidence;
   int q2_select_count;
+  int nice;
+  int weight;
+  uint64 vruntime;
 };
 
 #endif // PINFO_H

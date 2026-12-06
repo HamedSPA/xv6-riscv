@@ -167,6 +167,7 @@ UPROGS=\
 	$U/_prioritytest\
 	$U/_multicputest\
 	$U/_mlfqconftest\
+	$U/_cfstest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

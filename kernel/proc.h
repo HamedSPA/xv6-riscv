@@ -37,6 +37,15 @@ extern struct cpu cpus[NCPU];
 #define RR_QUANTUM 5
 #define MLFQ_AGING_TICKS 800
 
+// CFS scheduling constants.
+#define CFS_NICE_MIN       (-20)
+#define CFS_NICE_MAX       19
+#define CFS_DEFAULT_NICE   0
+#define CFS_DEFAULT_WEIGHT 1024
+#define CFS_PERIOD         12
+#define CFS_MIN_GRAN       2
+#define CFS_VRUNTIME_SCALE 1000ULL
+
 // per-process data for the trap handling code in trampoline.S.
 // sits in a page by itself just under the trampoline page in the
 // user page table. not specially mapped in the kernel page table.
@@ -115,6 +124,12 @@ struct proc {
   uint64 waiting_time;          // RUNNABLE waiting time in the current queue
   int burst_time;               // Estimated CPU burst for Q2
   int confidence;               // Confidence for burst_time, in [0, 100]
-  int quantum_ticks;            // Q1 ticks consumed in the current time slice
+  int quantum_ticks;            // Q1/CFS ticks consumed in the current time slice
   int q2_select_count;
+
+  // CFS scheduling information. Protected by p->lock.
+  int nice;                     // Nice value in [-20, 19], default 0
+  int weight;                   // Scheduling weight derived from nice
+  uint64 vruntime;              // Virtual runtime scaled by CFS_VRUNTIME_SCALE
+  int cfs_slice;                // Assigned time slice in ticks
 };

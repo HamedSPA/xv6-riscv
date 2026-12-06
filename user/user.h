@@ -4,6 +4,7 @@
 
 struct stat;
 
+
 // system calls
 int fork(void);
 int exit(int) __attribute__((noreturn));
@@ -28,6 +29,7 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int getprocs(struct pinfo *buf, int max);
+int setburst(int burst, int confidence);
 
 // ulib.c
 int stat(const char *, struct stat *);

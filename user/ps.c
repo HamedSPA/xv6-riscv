@@ -64,6 +64,10 @@ main(int argc, char *argv[])
   print_str_col("PPID", 6);
   print_str_col("STATE", 10);
   print_str_col("SIZE", 8);
+  print_str_col("QUEUE", 7);
+  print_str_col("WAIT", 8);
+  print_str_col("BURST", 7);
+  print_str_col("CONF", 6);
   printf("NAME\n");
 
   for (int i = 0; i < n; i++) {
@@ -71,6 +75,10 @@ main(int argc, char *argv[])
     print_u64_col((uint64)procs[i].ppid, 6);
     print_str_col(state_name(procs[i].state), 10);
     print_u64_col(procs[i].sz, 8);
+    print_u64_col((uint64)procs[i].queue, 7);
+    print_u64_col(procs[i].waiting_time, 8);
+    print_u64_col((uint64)procs[i].burst_time, 7);
+    print_u64_col((uint64)procs[i].confidence, 6);
     printf("%s\n", procs[i].name);
   }
 
